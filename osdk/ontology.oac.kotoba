@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-2523
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.communitynetworkarchitecture.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-2523")
+  (:iri-base "https://itonami.cloud/ns/community-network-architecture#")
+
+  (class :community-network-architecture/NetworkArchitecture
+    (:extends [:kotoba/Resource])
+    (:implements [:community-network-architecture/DomainGovernedArtifact])
+    (:primary-key :community-network-architecture/entityId)
+    (:required [:community-network-architecture/entityId :community-network-architecture/topologyType :community-network-architecture/coverageRadiusMeters :community-network-architecture/isActive :community-network-architecture/lastModified])
+    (:invariant "Must produce a recommendation map before the govern stage can proceed; no advice is valid without a corresponding physics probe measurement.")
+    (:meaning "Advisor stage in the langgraph StateGraph that evaluates network architecture proposals and generates recommendations."))
+
+  (class :community-network-architecture/NetworkNode
+    (:extends [:kotoba/Resource])
+    (:implements [:community-network-architecture/DomainGovernedArtifact])
+    (:primary-key :community-network-architecture/entityId)
+    (:required [:community-network-architecture/entityId :community-network-architecture/nodeRole :community-network-architecture/signalStrengthDbm :community-network-architecture/isOnline :community-network-architecture/deployedAt])
+    (:invariant "Cannot commit a decision without passing all governance invariants; hold is the default when any invariant fails.")
+    (:meaning "Governor stage in the langgraph StateGraph that applies policy constraints and governance rules to advisor recommendations."))
+
+  (class :community-network-architecture/GovernanceWorkflow
+    (:extends [:kotoba/Resource])
+    (:implements [:community-network-architecture/DomainGovernedArtifact])
+    (:primary-key :community-network-architecture/entityId)
+    (:required [:community-network-architecture/entityId :community-network-architecture/currentStage :community-network-architecture/requiresApproval :community-network-architecture/startedAt :community-network-architecture/completedAt])
+    (:invariant "Every state transition must be recorded in the audit ledger; the actor cannot skip stages or bypass the human-approval interrupt.")
+    (:meaning "The actor implementation that orchestrates the full intake → advise → govern → decide → commit/hold pipeline as a langgraph StateGraph."))
+
+  (class :community-network-architecture/PhysicalAiMeasurement
+    (:extends [:kotoba/Resource])
+    (:implements [:community-network-architecture/DomainGovernedArtifact])
+    (:primary-key :community-network-architecture/entityId)
+    (:required [:community-network-architecture/entityId :community-network-architecture/probeMap :community-network-architecture/measurementScore :community-network-architecture/isPassing :community-network-architecture/measuredAt])
+    (:invariant "All writes must be idempotent; the store rejects any mutation that would violate referential integrity across linked object types.")
+    (:meaning "Persistent state store for the network operations pipeline, maintaining workflow state, node registries, and measurement history."))
+
+  (class :community-network-architecture/IdentityRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:community-network-architecture/DomainGovernedArtifact])
+    (:primary-key :community-network-architecture/entityId)
+    (:required [:community-network-architecture/entityId :community-network-architecture/identityType :community-network-architecture/trustLevel :community-network-architecture/isVerified :community-network-architecture/issuedAt])
+    (:invariant "A probe map is only valid if it was produced within the last 24 hours and all threshold checks passed; stale measurements are rejected.")
+    (:meaning "The physics.edn specification that defines measurement probes and thresholds for the physical-AI bot evaluation."))
+
+  (class :community-network-architecture/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:community-network-architecture/DomainGovernedArtifact])
+    (:primary-key :community-network-architecture/entityId)
+    (:required [:community-network-architecture/entityId :community-network-architecture/actionType :community-network-architecture/actorId :community-network-architecture/isImmutable :community-network-architecture/recordedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable audit trail entry recording governance decisions and network changes."))
+
+  (relation :community-network-architecture/containsNode
+    (:from :community-network-architecture/NetworkArchitecture)
+    (:to :community-network-architecture/NetworkNode)
+    (:foreign-key :community-network-architecture/entityId))
+
+  (relation :community-network-architecture/governsWorkflow
+    (:from :community-network-architecture/NetworkArchitecture)
+    (:to :community-network-architecture/GovernanceWorkflow)
+    (:foreign-key :community-network-architecture/entityId))
+
+  (relation :community-network-architecture/producesMeasurement
+    (:from :community-network-architecture/NetworkNode)
+    (:to :community-network-architecture/PhysicalAiMeasurement)
+    (:foreign-key :community-network-architecture/entityId))
+
+  (relation :community-network-architecture/authenticatesIdentity
+    (:from :community-network-architecture/NetworkNode)
+    (:to :community-network-architecture/IdentityRecord)
+    (:foreign-key :community-network-architecture/entityId))
+
+  (relation :community-network-architecture/recordsAudit
+    (:from :community-network-architecture/GovernanceWorkflow)
+    (:to :community-network-architecture/AuditLedgerEntry)
+    (:foreign-key :community-network-architecture/entityId))
+
+  (action :community-network-architecture/deploy-node
+    (:target :community-network-architecture/NetworkNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Deploy a new network node into the community architecture and register it with the governance workflow."))
+
+  (action :community-network-architecture/initiate-governance
+    (:target :community-network-architecture/GovernanceWorkflow)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Start a new governance workflow for a network architecture change request, entering the intake stage."))
+
+  (action :community-network-architecture/approve-decision
+    (:target :community-network-architecture/GovernanceWorkflow)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Human-approval interrupt action to approve a pending decision in the governance workflow."))
+
+  (action :community-network-architecture/run-physics-probe
+    (:target :community-network-architecture/PhysicalAiMeasurement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Execute the physics.edn measurement probe on kotoba.robotics.process for a network node."))
+
+  (action :community-network-architecture/verify-identity
+    (:target :community-network-architecture/IdentityRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Verify and elevate the trust level of an identity record used in network authentication."))
+
+  (action :community-network-architecture/commit-audit-entry
+    (:target :community-network-architecture/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Commit an immutable audit ledger entry recording a governance decision or network change."))
+
+)
