@@ -1,5 +1,5 @@
 export type $ExpectedClientVersion = '2.96.0';
-export const $osdkMetadata = { extraUserAgent: '@itonami/community-network-architecture-osdk/1' };
+export const $osdkMetadata = { extraUserAgent: '@itonami/isco-2523-osdk/1' };
 
 export const $ontologyRid = 'ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-isco-252-v1';
 /**

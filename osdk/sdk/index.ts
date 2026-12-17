@@ -1,23 +1,16 @@
-export {
-  approveDecision,
-  commitAuditEntry,
-  deployNode,
-  initiateGovernance,
-  runPhysicsProbe,
-  verifyIdentity,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  AuditLedgerEntry,
-  GovernanceWorkflow,
-  IdentityRecord,
-  NetworkArchitecture,
-  NetworkNode,
-  PhysicalAiMeasurement,
+  RepositoryAnchor,
+  Isco2523ConceptNode,
+  Isco2523CrosswalkEdge,
+  Isco2523Receipt,
+  Isco2523SchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
