@@ -1,6 +1,6 @@
-export { AuditLedgerEntry } from './objects/AuditLedgerEntry.js';
-export { GovernanceWorkflow } from './objects/GovernanceWorkflow.js';
-export { IdentityRecord } from './objects/IdentityRecord.js';
-export { NetworkArchitecture } from './objects/NetworkArchitecture.js';
-export { NetworkNode } from './objects/NetworkNode.js';
-export { PhysicalAiMeasurement } from './objects/PhysicalAiMeasurement.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { Isco2523ConceptNode } from './objects/Isco2523ConceptNode.js';
+export { Isco2523CrosswalkEdge } from './objects/Isco2523CrosswalkEdge.js';
+export { Isco2523Receipt } from './objects/Isco2523Receipt.js';
+export { Isco2523SchemeEntry } from './objects/Isco2523SchemeEntry.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';
